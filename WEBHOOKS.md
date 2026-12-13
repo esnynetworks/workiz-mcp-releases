@@ -36,6 +36,21 @@ separately configured destination.
 
 ## Read receipts
 
+**Claude Team:** ask your administrator to refresh the existing hosted
+connector's tools list. **ChatGPT:** connect the included app under Plugins
+and check workspace permissions. Installing the plugin alone does not
+authorize a user. Both use the same hosted adapter for approved companies.
+
+Try this in a new chat:
+
+> Check whether the webhook receipt tools are available. If they are, list
+> up to ten recent receipts and give me only the count and event types.
+> Do not create a rule, send a message or change a record.
+
+If only the planner appears, check the signed-in account, tool refresh and
+receiver binding. A successful empty list means no receipts matched, not
+that Workiz has sent a test event.
+
 Authorized connections can use `workiz_list_webhook_events` and
 `workiz_get_webhook_event` where enabled. Other approved systems can use
 the receiver's authenticated HTTPS feed. The receiver keeps deduplicated
