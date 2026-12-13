@@ -6,13 +6,21 @@ check inventory, review messages and invoices, and find Workiz help articles.
 This public repository contains documentation, version notices and
 credential-free integration templates. It does not contain the server.
 
-**Hosted service: v2.1.2 · December 13, 2026**
+## [Development update — December 13, 2026](CHANGELOG.md#development-update--december-13-2026)
 
-- [What changed in the hosted service](CHANGELOG.md)
-- [Hosted 2.0](CHANGELOG.md#20--november-2026) · [2.1 expansion](CHANGELOG.md#21--december-2026) · [2.1.2 update](CHANGELOG.md#212--december-13-2026)
+**v2.1.2 is live on Azure.** Claude and ChatGPT can use the same hosted
+connector, with coverage of all 151 documented REST v2 operations and
+webhook event history for connected companies.
+
+**MCP v3.0.0 is complete and pending deployment.** It generates and tests
+read and write tools from the API specification. Review the
+[compatibility notes](CHANGELOG.md#compatibility-and-webhook-automation)
+for stricter validation in 22 of 89 write tools.
+
+- [Hosted 2.0](CHANGELOG.md#20--november-2026) · [2.1 expansion](CHANGELOG.md#21--december-2026) · [v2.1.2 production](CHANGELOG.md#v212--live-on-azure) · [MCP v3.0.0](CHANGELOG.md#mcp-v300--development-complete-pending-deployment)
 - [Connect through Claude, ChatGPT or another MCP client](SETUP.md)
 - [Webhook automation and event history](WEBHOOKS.md)
-- [Connector v3.0.0 update](CHANGELOG.md#300--source-update) · [Receiver OpenAPI, Postman and n8n files](integrations/README.md)
+- [Receiver OpenAPI, Postman and n8n files](integrations/README.md)
 
 ## Access and downloads
 

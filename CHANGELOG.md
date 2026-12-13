@@ -1,34 +1,70 @@
-# ESNY Workiz Connector — hosted release notes
+# ESNY Workiz Connector — development and release notes
 
-Source updates and hosted deployments are listed separately. [Setup and access](SETUP.md) · [Webhook guide](WEBHOOKS.md)
+[Setup and access](SETUP.md) · [Webhook guide](WEBHOOKS.md)
 
-## 3.0.0 — source update
+## Development update — December 13, 2026
 
-- **API tooling:** Generated read and write tools, automated validation
-  before deployment, and support for OpenAPI 3.0/3.1 inputs including
-  `oneOf`, `anyOf` and `discriminator`. Workiz REST remains v2.
-- **Webhooks:** [Receiver OpenAPI contract, Postman collection and n8n workflow](integrations/README.md).
-  Activation still requires an owner in Workiz.
-- **Documentation gaps:** The Help Center lists four webhook families.
-  The API spec adds calls and tasks.
-  Despite documented GET parity, the webhook schemas omit job/lead
-  `attachments` and job line-item `customFields`.
+**Organization rollout.** We deployed the connector to ChatGPT Team, with
+an OpenAI Admin API key used for workspace administration. Claude and
+ChatGPT can share one Azure-hosted connector. We configured Google OAuth
+once on the server for browser sign-in, so users sign in with Google
+rather than Workiz. Members may still need to authorize their connections.
+Claude-managed sign-in remains a separate option.
 
-This update does not change hosted permissions or announce a new installer.
+<a id="212--december-13-2026"></a>
 
-## 2.1.2 — December 13, 2026
+### v2.1.2 — Live on Azure
 
-- Job and lead team lookups now combine paginated results into one roster.
-- Interactive sign-in uses Google when configured, rather than sending
-  users to the ordinary Workiz dashboard. Claude-managed authorization
-  remains a separate option.
-- The separate Azure webhook receiver is live. Connected companies can
-  list and inspect deduplicated event receipts through two optional
-  read-only tools. Delivery requires a rule activated by the Workiz owner.
-- The hosted MCP and the receiver are separate deployments. An integration
-  can read event metadata without receiving the server's source code.
+- **API coverage:** The v2.1 series covers all 151 documented Workiz REST
+  v2 operations: 62 reads and 89 permission-controlled writes. The 19
+  additions cover inventory, messaging and job and invoice line items.
+- **Product documentation:** We refreshed the search index for 565 Help
+  Center articles across 30 categories, available in Claude and ChatGPT.
+- **Webhook automation:** Six automation skills cover 26 trigger choices.
+  Two read-only tools let authorized users in Claude and ChatGPT list and
+  inspect event receipts for connected companies.
+- **Azure receiver:** Each company's event data is isolated. The receiver
+  filters duplicate deliveries and retains event metadata for 14 days.
+- **Reliability:** Improved Google sign-in and fixed incomplete technician
+  rosters by combining all result pages for jobs and leads.
+- **Deployment:** GitHub Actions runs automated tests, authenticates to
+  Azure without a stored password, builds the container and verifies the
+  deployed version.
 
-## 2.1.1 — December 13, 2026
+<a id="300--source-update"></a>
+
+### MCP v3.0.0 — Development complete, pending deployment
+
+Both read and write tools are now generated from the same OpenAPI 3
+specification. This reduces manual updates when Workiz changes its API.
+
+- Added OpenAPI 3.1 support alongside 3.0, including native webhook definitions.
+- Added validation for inputs with multiple possible shapes using `oneOf`,
+  `anyOf` and `discriminator`.
+- Automated detection of changes to endpoints, schemas and webhook
+  definitions. Before deployment, the pipeline tests both tool catalogs
+  and checks them against the current API specification.
+- Published the [Azure receiver's OpenAPI 3.1 specification](integrations/receiver.openapi.json)
+  and [read-only Postman and n8n templates](integrations/README.md).
+
+### Compatibility and webhook automation
+
+**Workiz REST v2** is the API we call. **OpenAPI 3.0.0** is the format
+Workiz uses to describe it. **MCP v3.0.0** is our connector version.
+It supports both OpenAPI 3.0 and 3.1 without changing the Workiz endpoints.
+
+**Webhook activation remains manual.** The connector can draft rules and
+guide setup, but an account owner must activate them in Workiz. REST v2
+does not expose rule-management endpoints.
+
+**Upgrade note:** Stricter validation in **22 of 89 write tools** may
+reject requests that v2.1.2 accepted. Check custom field values, timestamp
+formats, text lengths and extra nested fields. All existing read-only tools
+remain compatible, and write permission policies are unchanged.
+
+## Earlier milestones
+
+### 2.1.1 — December 13, 2026
 
 - Added a webhook planner and six guided workflows: automation design,
   setup, diagnostics, payload analysis, monitoring and event reporting.
@@ -38,7 +74,7 @@ This update does not change hosted permissions or announce a new installer.
 - Improved client approval information for technician replacements and
   added automated startup and deployed-version checks.
 
-## 2.1 — December 2026
+### 2.1 — December 2026
 
 The 2.1.0 development milestone expanded the connector from 132 to **151
 documented REST API operations** as checked on December 13: 62 reads and
@@ -58,7 +94,7 @@ of tools an individual user sees.
 Write actions require an authorized account and remain subject to client
 permissions and operator restrictions. Some features require Workiz add-ons.
 
-## 2.0 — November 2026
+### 2.0 — November 2026
 
 The 2.0.0 milestone expanded the local connector into a **hosted Azure
 service** for teams. Members could connect without installing the server
