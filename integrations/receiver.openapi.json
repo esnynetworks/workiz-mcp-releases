@@ -1,0 +1,897 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Workiz webhook receiver",
+    "version": "0.1.0",
+    "description": "Generated contract. Replace the reserved origin with an approved HTTPS receiver. Use separate inbound and reader bearer credentials (32–128 letters, digits, underscores or hyphens). Authorized requests share 300 requests per account, direction and minute per replica. This is not the Workiz CRM API. The receiver's /mcp transport is not a REST operation."
+  },
+  "servers": [
+    {
+      "url": "https://receiver.invalid"
+    }
+  ],
+  "x-mcp-transport": {
+    "path": "/mcp",
+    "protocol": "Streamable HTTP",
+    "security": [
+      {
+        "ReaderBearer": []
+      }
+    ],
+    "tools": [
+      "workiz_list_webhook_events",
+      "workiz_get_webhook_event"
+    ],
+    "description": "Use an MCP client. Read-only event metadata; not an ingress URL, OAuth service or CRM connector."
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Check receiver liveness",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The process responds; this does not check storage or delivery.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "ok"
+                    },
+                    "version": {
+                      "type": "string",
+                      "const": "0.1.0"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/hooks/workiz/{route}": {
+      "post": {
+        "operationId": "receiveDelivery",
+        "summary": "Accept a Workiz webhook",
+        "security": [
+          {
+            "InboundBearer": []
+          }
+        ],
+        "description": "Workiz to receiver only. The opaque route and matching bearer select one account. Best-effort deduplication uses automation ID (empty if missing), trigger type, record ID and normalized trigger time. Neither acknowledgement confirms downstream processing.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "route",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{32,128}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Uncompressed JSON, at most 1 MiB.",
+          "x-max-bytes": 1048576,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Delivery"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Duplicate delivery.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accepted": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "duplicate": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "accepted",
+                    "duplicate"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "New event stored.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accepted": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "duplicate": {
+                      "type": "boolean",
+                      "const": false
+                    }
+                  },
+                  "required": [
+                    "accepted",
+                    "duplicate"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid envelope.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer for this operation or route.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "Bearer"
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 1 MiB.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported content type, charset or content encoding.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "60"
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/events": {
+      "get": {
+        "operationId": "listEvents",
+        "summary": "List received event metadata",
+        "security": [
+          {
+            "ReaderBearer": []
+          }
+        ],
+        "description": "Bound account only. Newest receipt first, then ascending event ID. Visibility expires 14 days after receipt. Only the listed single-valued filters are accepted. Absence of nextCursor ends pagination.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            },
+            "description": "Decimal without leading zeros."
+          },
+          {
+            "in": "query",
+            "name": "family",
+            "schema": {
+              "$ref": "#/components/schemas/Family"
+            },
+            "description": "Record family."
+          },
+          {
+            "in": "query",
+            "name": "since",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
+            },
+            "description": "Inclusive receipt time, with Z or numeric offset."
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "$ref": "#/components/schemas/Cursor"
+            },
+            "description": "Use nextCursor from the previous page."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page, possibly empty.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or cursor.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer for this operation or route.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "Bearer"
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "60"
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/events/{id}": {
+      "get": {
+        "operationId": "getEvent",
+        "summary": "Read one event's metadata",
+        "security": [
+          {
+            "ReaderBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EventId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Metadata only, never the raw snapshot.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Event"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed event ID.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer for this operation or route.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "Bearer"
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No visible event for this account.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "60"
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "InboundBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Dedicated Workiz webhook Auth Key for the assigned route. Cannot read."
+      },
+      "ReaderBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Dedicated, account-bound reader token for this platform. Cannot ingest."
+      }
+    },
+    "schemas": {
+      "Family": {
+        "type": "string",
+        "enum": [
+          "job",
+          "lead",
+          "estimate",
+          "invoice",
+          "call",
+          "task"
+        ]
+      },
+      "EventId": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$",
+        "description": "Receiver event ID, not a CRM record ID."
+      },
+      "Cursor": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "description": "Opaque; reuse with the same account, family and since."
+      },
+      "Delivery": {
+        "description": "Only the envelope and matching record ID are validated. Extra snapshot and rule fields are discarded.",
+        "type": "object",
+        "properties": {
+          "trigger": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "pattern": "^(job|lead|estimate|invoice|call|task)(?:_[a-z][a-z0-9]*)+$",
+                "maxLength": 96,
+                "description": "The suffix is opaque. Accepted types are not a list of verified Workiz UI triggers."
+              },
+              "timestamp": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$",
+                "maxLength": 35
+              }
+            },
+            "required": [
+              "type",
+              "timestamp"
+            ],
+            "additionalProperties": true
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(JOB-|LD-|ES-|IV-|CAL-|TSK-)[A-Za-z0-9]{1,128}$"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": true
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "automationId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+              }
+            },
+            "required": [],
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "trigger",
+          "data"
+        ],
+        "additionalProperties": true,
+        "oneOf": [
+          {
+            "properties": {
+              "trigger": {
+                "properties": {
+                  "type": {
+                    "pattern": "^job_"
+                  }
+                }
+              },
+              "data": {
+                "properties": {
+                  "id": {
+                    "pattern": "^JOB-"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "trigger": {
+                "properties": {
+                  "type": {
+                    "pattern": "^lead_"
+                  }
+                }
+              },
+              "data": {
+                "properties": {
+                  "id": {
+                    "pattern": "^LD-"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "trigger": {
+                "properties": {
+                  "type": {
+                    "pattern": "^estimate_"
+                  }
+                }
+              },
+              "data": {
+                "properties": {
+                  "id": {
+                    "pattern": "^ES-"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "trigger": {
+                "properties": {
+                  "type": {
+                    "pattern": "^invoice_"
+                  }
+                }
+              },
+              "data": {
+                "properties": {
+                  "id": {
+                    "pattern": "^IV-"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "trigger": {
+                "properties": {
+                  "type": {
+                    "pattern": "^call_"
+                  }
+                }
+              },
+              "data": {
+                "properties": {
+                  "id": {
+                    "pattern": "^CAL-"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "trigger": {
+                "properties": {
+                  "type": {
+                    "pattern": "^task_"
+                  }
+                }
+              },
+              "data": {
+                "properties": {
+                  "id": {
+                    "pattern": "^TSK-"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Event": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EventId"
+          },
+          "family": {
+            "$ref": "#/components/schemas/Family"
+          },
+          "type": {
+            "type": "string",
+            "pattern": "^(job|lead|estimate|invoice|call|task)(?:_[a-z][a-z0-9]*)+$",
+            "maxLength": 96,
+            "description": "The suffix is opaque. Accepted types are not a list of verified Workiz UI triggers."
+          },
+          "recordId": {
+            "type": "string",
+            "pattern": "^(JOB-|LD-|ES-|IV-|CAL-|TSK-)[A-Za-z0-9]{1,128}$"
+          },
+          "automationId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+              },
+              {
+                "const": ""
+              }
+            ],
+            "description": "Empty if omitted on delivery."
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "description": "Trigger time normalized to UTC."
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "description": "First receipt time in UTC; used for filtering and retention."
+          }
+        },
+        "required": [
+          "id",
+          "family",
+          "type",
+          "recordId",
+          "automationId",
+          "occurredAt",
+          "receivedAt"
+        ],
+        "additionalProperties": false
+      },
+      "EventPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            },
+            "maxItems": 100
+          },
+          "nextCursor": {
+            "$ref": "#/components/schemas/Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

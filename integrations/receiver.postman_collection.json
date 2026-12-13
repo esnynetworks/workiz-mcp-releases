@@ -1,0 +1,127 @@
+{
+  "info": {
+    "name": "Workiz receiver — read only",
+    "description": "Generated. Set baseUrl first. Use a dedicated Postman Vault reader; set eventId from a list result.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://receiver.invalid"
+    },
+    {
+      "key": "eventId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Check receiver liveness",
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ],
+          "query": []
+        }
+      }
+    },
+    {
+      "name": "List received event metadata",
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{vault:receiver-reader}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/v1/events?limit=25",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v1",
+            "events"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "25",
+              "disabled": false,
+              "description": "Decimal without leading zeros."
+            },
+            {
+              "key": "family",
+              "value": "",
+              "disabled": true,
+              "description": "Record family."
+            },
+            {
+              "key": "since",
+              "value": "",
+              "disabled": true,
+              "description": "Inclusive receipt time, with Z or numeric offset."
+            },
+            {
+              "key": "cursor",
+              "value": "",
+              "disabled": true,
+              "description": "Use nextCursor from the previous page."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Read one event's metadata",
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{vault:receiver-reader}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/v1/events/{{eventId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v1",
+            "events",
+            "{{eventId}}"
+          ],
+          "query": []
+        }
+      }
+    }
+  ]
+}

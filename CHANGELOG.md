@@ -1,7 +1,20 @@
 # ESNY Workiz Connector — hosted release notes
 
-These milestones describe the hosted service, not downloadable GitHub
-releases. [Setup and access](SETUP.md) · [Webhook guide](WEBHOOKS.md)
+Source updates and hosted deployments are listed separately. [Setup and access](SETUP.md) · [Webhook guide](WEBHOOKS.md)
+
+## 3.0.0 — source update
+
+- **API tooling:** Generated read and write tools, automated validation
+  before deployment, and support for OpenAPI 3.0/3.1 inputs including
+  `oneOf`, `anyOf` and `discriminator`. Workiz REST remains v2.
+- **Webhooks:** [Receiver OpenAPI contract, Postman collection and n8n workflow](integrations/README.md).
+  Activation still requires an owner in Workiz.
+- **Documentation gaps:** The Help Center lists four webhook families.
+  The API spec adds calls and tasks.
+  Despite documented GET parity, the webhook schemas omit job/lead
+  `attachments` and job line-item `customFields`.
+
+This update does not change hosted permissions or announce a new installer.
 
 ## 2.1.2 — December 13, 2026
 

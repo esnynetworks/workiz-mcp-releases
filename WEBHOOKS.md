@@ -6,6 +6,10 @@ The hosted connector helps plan automations. A separate Azure receiver
 accepts events for configured companies. A plan, a saved rule, a received
 event and a completed downstream action are four different things.
 
+For the receiver's HTTP interface, see the [OpenAPI 3.1 contract and
+read-only Postman and n8n templates](integrations/README.md). They do
+not contain a live address, credentials or rule-management operations.
+
 ## Example: notify dispatch of missed calls
 
 Ask the assistant:

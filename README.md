@@ -3,7 +3,8 @@
 ESNY Networks hosts a private Model Context Protocol (MCP) integration for
 Workiz. Approved teams can use their existing AI workspace to look up jobs,
 check inventory, review messages and invoices, and find Workiz help articles.
-This public repository contains documentation and version notices only.
+This public repository contains documentation, version notices and
+credential-free integration templates. It does not contain the server.
 
 **Hosted service: v2.1.2 · December 13, 2026**
 
@@ -11,6 +12,7 @@ This public repository contains documentation and version notices only.
 - [Hosted 2.0](CHANGELOG.md#20--november-2026) · [2.1 expansion](CHANGELOG.md#21--december-2026) · [2.1.2 update](CHANGELOG.md#212--december-13-2026)
 - [Connect through Claude, ChatGPT or another MCP client](SETUP.md)
 - [Webhook automation and event history](WEBHOOKS.md)
+- [Connector v3.0.0 update](CHANGELOG.md#300--source-update) · [Receiver OpenAPI, Postman and n8n files](integrations/README.md)
 
 ## Access and downloads
 
@@ -20,7 +22,7 @@ Workspace installation and account authorization are separate steps.
 Availability depends on the tools and account permissions your team enables.
 
 There is **no public installer** here. GitHub's **Code → Download ZIP**
-downloads this documentation, not the connector. For a local installation,
+downloads the documentation and templates, not the connector. For a local installation,
 request an approved package from ESNY Networks.
 
 ## Why the version numbers can differ
