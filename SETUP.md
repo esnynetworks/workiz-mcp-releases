@@ -27,6 +27,25 @@ into chat, issues or screenshots.
    runs on an authorized connection; an installed plugin alone does not
    confirm data access. Contact your administrator if sign-in is unavailable.
 
+## What gets deployed to ChatGPT?
+
+The hosted server runs on Azure. GitHub Actions deploys the backend there,
+not into ChatGPT. An existing ChatGPT plugin connects to the hosted service.
+With [dynamic tools](https://learn.chatgpt.com/docs/enterprise/apps-and-connectors#manage-dynamic-tools)
+enabled, tool discovery uses each authorized connection and workspace policy.
+An administrator may need to refresh or approve changed tools.
+
+As of December 13, 2026, the [ChatGPT Admin API reference](https://chatgpt.com/public/admin/api-reference)
+lists plugin lookup, deletion and release-skill listing, but no operation to
+create, publish or install a workspace MCP plugin. Use the workspace Admin
+Console for initial setup and installation policy.
+
+Where supported, an administrator can opt into [GitHub marketplace sync](https://learn.chatgpt.com/docs/enterprise/plugin-management)
+for plugin package updates. This is separate from backend deployment and
+does not grant app permissions or connect member accounts. Check web
+compatibility before switching: some imported MCP plugins are desktop-only.
+This public documentation repository is not a plugin marketplace.
+
 ## Other MCP clients
 
 Ask your administrator for the approved hosted HTTPS MCP endpoint and
